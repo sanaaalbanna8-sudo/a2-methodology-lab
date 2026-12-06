@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>مختبر قرارات المنهجيات — المحطة A2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1020;
+      --card: #121A2F;
+      --line: #243252;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --prince: #38BDF8;
+      --rad: #F59E0B;
+      --water: #A78BFA;
+      --agile: #10B981;
+      --ok: #22C55E;
+      --bad: #EF4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(36, 50, 82, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(36, 50, 82, 0.35) 1px, transparent 1px);
+      background-size: 64px 64px;
+      background-attachment: fixed;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(11, 16, 32, 0.78) 100%);
+      z-index: 0;
+    }
+    h1, h2, h3, p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    button { font-family: inherit; cursor: pointer; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    ::selection { background: #243252; color: var(--text); }
+
+    .mono, .term {
+      font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .term { font-size: 0.92em; white-space: nowrap; }
+    .m-prince2 { color: var(--prince); }
+    .m-rad { color: var(--rad); }
+    .m-water { color: var(--water); }
+    .m-agile { color: var(--agile); }
+    .muted { color: var(--muted); }
+
+    #app { position: relative; z-index: 1; padding-bottom: 76px; }
+    .site-footer {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 6;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .boot-error { padding: 28px 16px; text-align: center; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(11, 16, 32, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner, .shell {
+      width: min(800px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; min-width: 0; }
+    .kicker { color: var(--muted); letter-spacing: 0.16em; font-size: 0.72rem; }
+    .brand h1 { font-size: 1.02rem; font-weight: 700; line-height: 1.45; }
+    body[data-screen="intro"] .brand h1 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); }
+    .shell { padding: 22px 0 28px; display: grid; gap: 16px; }
+    body[data-screen="intro"] #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body[data-screen="intro"] .shell {
+      flex: 1;
+      align-content: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 26px;
+    }
+    .subtitle { color: var(--muted); font-size: 1.05rem; line-height: 1.85; }
+    .legend-caption { color: var(--muted); font-size: 0.85rem; margin-top: 18px; margin-bottom: 8px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-note { font-size: 0.88rem; margin-top: 8px; line-height: 1.7; }
+    .facts { display: grid; gap: 8px; margin: 18px 0; color: var(--muted); }
+    .facts li { position: relative; padding-inline-start: 16px; }
+    .facts li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--muted);
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0.62em;
+    }
+    .archive h2 { font-size: 1rem; margin-bottom: 6px; }
+    .archive-score { font-size: 1.6rem; margin: 8px 0; }
+    .archive .btn { margin-top: 12px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.04);
+    }
+    .badge.b-prince2 { border-color: rgba(56, 189, 248, 0.55); }
+    .badge.b-rad { border-color: rgba(245, 158, 11, 0.55); }
+    .badge.b-water { border-color: rgba(167, 139, 250, 0.55); }
+    .badge.b-agile { border-color: rgba(16, 185, 129, 0.55); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .progress-count { font-size: 1rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      background: rgba(148, 163, 184, 0.06);
+    }
+    .tag-k { color: var(--muted); margin-inline-end: 6px; font-size: 0.8rem; font-weight: 600; }
+    .track {
+      height: 4px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .fill { height: 100%; background: var(--text); width: 0; transition: width 160ms linear; }
+    .q-text { font-size: clamp(1.15rem, 2.2vw, 1.4rem); font-weight: 700; line-height: 1.85; margin-bottom: 16px; }
+
+    .hints {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .hints-title { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .hints ul { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hints li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      align-items: baseline;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 10px;
+      background: rgba(11, 16, 32, 0.35);
+    }
+    .hint-eq { color: var(--muted); font-weight: 700; }
+
+    .options { display: grid; gap: 10px; }
+    .opt {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: right;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.75;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--muted); }
+    .opt:disabled { cursor: default; }
+    .opt.is-correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); }
+    .opt.is-wrong { border-color: var(--bad); background: rgba(239, 68, 68, 0.12); }
+    .opt.is-muted { opacity: 0.55; }
+    .key {
+      flex: none;
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .opt.is-correct .key { color: var(--ok); border-color: var(--ok); }
+    .opt.is-wrong .key { color: var(--bad); border-color: var(--bad); }
+    .opt-text { flex: 1; min-width: 0; padding-top: 2px; }
+    .flag { flex: none; font-size: 0.8rem; font-weight: 700; padding-top: 0.4rem; white-space: nowrap; }
+    .opt.is-correct .flag { color: var(--ok); }
+    .opt.is-wrong .flag { color: var(--bad); }
+    .keys-help { color: var(--muted); font-size: 0.88rem; margin-top: 12px; }
+
+    .feedback {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 14px;
+    }
+    .verdict { font-weight: 700; }
+    .verdict-ok { color: var(--ok); }
+    .verdict-bad { color: var(--bad); }
+    .feedback h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .feedback p, .rule p { font-weight: 400; line-height: 1.85; }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+    .score-card h2 { color: var(--muted); font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
+    .score-num, .score-pct, .archive-score, .weak-score { text-align: start; }
+    .score-num { font-size: clamp(3.2rem, 8vw, 5.2rem); line-height: 0.95; letter-spacing: -0.04em; }
+    .score-num span { font-size: 0.38em; color: var(--muted); }
+    .score-pct { font-size: 1.4rem; margin-top: 8px; }
+    .score-caption { color: var(--muted); margin-top: 8px; }
+    .axis-list { display: grid; gap: 14px; }
+    .axis-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 6px; }
+    .axis-stats { color: var(--text); font-size: 0.92rem; }
+    .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; }
+    .axis.b-prince2 .bar > span { background: var(--prince); }
+    .axis.b-rad .bar > span { background: var(--rad); }
+    .axis.b-water .bar > span { background: var(--water); }
+    .axis.b-agile .bar > span { background: var(--agile); }
+    .axis.b-neutral .bar > span { background: var(--muted); }
+    .diagnosis.b-prince2 { border-inline-start-color: var(--prince); border-inline-start-width: 3px; }
+    .diagnosis.b-rad { border-inline-start-color: var(--rad); border-inline-start-width: 3px; }
+    .diagnosis.b-water { border-inline-start-color: var(--water); border-inline-start-width: 3px; }
+    .diagnosis.b-agile { border-inline-start-color: var(--agile); border-inline-start-width: 3px; }
+    .diagnosis.b-neutral { border-inline-start-color: var(--muted); border-inline-start-width: 3px; }
+    .diagnosis h2 { margin-bottom: 8px; }
+    .diagnosis h3 { margin-top: 14px; margin-bottom: 8px; font-size: 1rem; }
+    .weak-score { margin-top: 8px; }
+    .rule { display: grid; gap: 8px; }
+    .tie { margin-top: 8px; }
+
+    .btn {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 1rem;
+      min-height: 48px;
+    }
+    .btn-primary { background: var(--text); color: var(--bg); border: 1px solid var(--text); }
+    .btn-primary:hover { background: #E2E8F0; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--muted); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions .btn { flex: 1 1 240px; }
+    .intro-card .btn-primary { min-width: 220px; }
+
+    @media (max-width: 640px) {
+      .card { padding: 18px 14px; }
+      .intro-card .btn, .archive .btn, .actions .btn { width: 100%; }
+      .term { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <footer class="site-footer"><span dir="ltr" lang="en">© Sanaa Albanna</span></footer>
+  <noscript><p class="boot-error">يحتاج هذا المختبر إلى JavaScript لتشغيل الاختبار.</p></noscript>
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'a2-methodology-command-deck';
+    const AXES = ['اختيار المنهجية', 'PRINCE2', 'RAD و CASE', 'Waterfall', 'Agile'];
+    const TERM_TONE = { PRINCE2: 'm-prince2', RAD: 'm-rad', Waterfall: 'm-water', Agile: 'm-agile' };
+    const METHOD_NAMES = { PRINCE2: true, RAD: true, Waterfall: true, Agile: true };
+    const AXIS_BORDER = {
+      'اختيار المنهجية': 'b-neutral',
+      PRINCE2: 'b-prince2',
+      'RAD و CASE': 'b-rad',
+      Waterfall: 'b-water',
+      Agile: 'b-agile'
+    };
+    const RULES = {
+      'اختيار المنهجية': [
+        'لا يغيّر تفصيل بصري اختيار المنهجية؛ الحاسم هو التعقيد والمخاطر وثبات النطاق والمدة وطريقة عمل المؤسسة، ويؤثر تفضيل العميل إذا فرض متابعة أو تسليماً يوافق حوكمته.',
+        'لا توجد منهجية أفضل دائماً. ميّز Waterfall ثابتة قصيرة، و RAD سريعة بمستخدم قريب، و Agile طويلة متغيرة الإيقاع، و PRINCE2 حين يلزم ترخيص المراحل، ثم بيّن لمن تصلح ومتى تفشل مقارنة ببديل من المشروع نفسه.'
+      ],
+      PRINCE2: [
+        'SU موجز قصير لفحص جدوى التخطيط، و IP تُنتج PID المرجعي قبل التنفيذ، و CS تتابع حزم العمل بينما MP تنفذها وتسلمها مختبرة.',
+        'إذن المرحلة بيد المجلس في DP. عند تجاوز الصلاحية حدّث المخاطر واكتب خطة استثناء وصعّدها، وأعد فحص الجدوى في SB، وراجع المزايا في CP لأن نجاح التشغيل لا يثبت تحقق الفائدة.'
+      ],
+      'RAD و CASE': [
+        'RAD تناسب تطبيقاً قصير المدى بميزانية كافية ومستخدمين قريبين، وتُحسَّن نماذجها دورياً قبل Cutover: نقل البيانات، والاختبار الأخير، والترحيل، والتدريب.',
+        'ضع ERM لعلاقات الجداول، و GNU Debugger لتتبع التنفيذ، و Big O لنمو الزمن مع حجم البيانات. قلة الرسمية وضعف التوسع في الأنظمة الضخمة خطر، وقفل التعديل سمة Waterfall لا RAD.'
+      ],
+      Waterfall: [
+        'التحليل يبني قواعد العمل والنماذج، والتصميم يحدد الواجهة والبنية، وتقفز كلفة التغيير المتأخر لأنه يعيد ما بُني فوق القرار.',
+        'أنسب بيئة لـ Waterfall هي القواعد الثابتة والنطاق الواضح والمدة القصيرة. إذا تغيّرت المتطلبات أثناء البناء أصبحت الصلابة سبب التعثر، وعند الإطلاق الحساس شغّل النظامين معاً قبل إيقاف القديم.'
+      ],
+      Agile: [
+        'Phase 1 تضبط النطاق والجدوى وخارطة الطريق، و Sprint وحدة زمنية مغلقة غالباً من أسبوع إلى 4 أسابيع، و Iteration تكرارها حتى اكتمال الميزة، والتقاعد حين تُفقد القيمة لا عند نهاية سباق.',
+        'في الاجتماع اليومي اكشف العائق وواصل المهام غير المرتبطة به. تتعثر Agile إذا غاب العميل أو نقصت الخبرة أو غاب الالتزام.'
+      ]
+    };
+    const PERFECT_RULE = [
+      'لا يوجد محور ضعيف ضمن ما طُرح في هذه المحاولة؛ الدقة مكتملة على المحاور المختبرة.',
+      'حافظ على ربط القرار بثبات النطاق والمدة وقرب المستخدم وحاجة الحوكمة، لا باسم المنهجية وحدها.'
+    ];
+
+    const BANK = JSON.parse(`[
+      {"id":1,"axis":"اختيار المنهجية","tag":"تشخيص سيناريو","q":"فريق يبني نظام حجز قاعات لمدرسة. المديرة غيّرت لون شعار النظام مرتين، لكن نطاق النظام ومخاطره وموعد تسليمه ثابتة. ما أثر تغيير الشعار على اختيار المنهجية؟","options":["لا أثر له؛ اختيار المنهجية يرتبط بالتعقيد والمخاطر وطريقة عمل المؤسسة وتفضيلها والعميل","يجبر الفريق على التحول إلى Agile لأن واجهة النظام تغيّرت","يتطلب تفعيل خطة استثناء ورفعها إلى مجلس المشروع في PRINCE2","يفرض استخدام أدوات CASE لإعادة بناء نموذج علاقات الكيانات"],"answer":0,"why":"تغيير الشعار تفصيل بصري لا يغيّر بنية المشروع ولا مخاطره؛ عوامل الاختيار هي التعقيد والمخاطر وطريقة عمل المؤسسة وتفضيلها وأحياناً العميل.","trap":"كلمة «تغيّر» تدفع المتسرع نحو Agile رغم أن المتطلبات الوظيفية لم تتغير."},
+      {"id":2,"axis":"اختيار المنهجية","tag":"قرار إداري","q":"متى يصبح تفضيل العميل عاملاً مؤثراً في اختيار المنهجية لا مجرد رأي ثانوي؟","options":["حين يشترط العميل أسلوب متابعة أو تسليم محدد يتماشى مع حوكمته أو مشاركته","في كل مشروع تقني لأن العميل يكتب الكود مع المطورين","فقط عندما يكون المشروع موقعاً ثابتاً مدته أقل من شهر","فقط بعد إغلاق المشروع ومراجعة المزايا"],"answer":0,"why":"العميل يؤثر أحياناً في الاختيار، خصوصاً عندما يفرض تقارير وموافقات رسمية أو يريد مراجعة مخرجات دورية.","trap":"تعميم «دائماً» أو حصره في حالة ضيقة يكسر منطق الاختيار المعتمد على الظروف."},
+      {"id":3,"axis":"PRINCE2","tag":"تفريق دقيق","q":"طالب يزعم أن PRINCE2 مخصصة لمشاريع البرمجة الحكومية فقط لأن بدايتها عام 1989 كانت لمشاريع الحاسوب في الوزارات البريطانية. ما التصحيح الأدق؟","options":["طُوّرت عام 1996 إلى PRINCE2 لتناسب الغالبية العظمى من المشاريع في أي قطاع وبأي حجم","بقيت محصورة في الوزارات لكنها أضيفت لها مخططات جانت","تحولت إلى منهجية سباقات سرعة مخصصة لتطبيقات الهواتف فقط","تُستخدم فقط إذا تجاوز عدد الأجهزة 800 جهاز"],"answer":0,"why":"النسخة الأولى (1989) بدأت لمشاريع الحاسوب الحكومية، لكن PRINCE2 (1996) إطار قابل للتوسع لمختلف القطاعات والأحجام.","trap":"مثال بلدية تشسترفيلد (800 جهاز) دليل تطبيقي لا شرط استخدام."},
+      {"id":4,"axis":"PRINCE2","tag":"تفريق دقيق","q":"في مشروع بوابة إلكترونية، ما الفرق العملي بين موجز المشروع في SU ووثيقة بدء المشروع PID في IP؟","options":["الموجز تمهيد مختصر من صفحة أو صفحتين، أما PID فتجمع الخطة المفصلة ودراسة الجدوى والمخاطر والضوابط قبل التنفيذ","الموجز يكتبه فريق الاختبار، أما PID فيكتبها المستخدمون بعد الإطلاق","الموجز يُستخدم في Waterfall، أما PID فخاصة بـ RAD","لا فرق بينهما سوى ترجمة الاسم إلى الإنجليزية"],"answer":0,"why":"SU تتحقق سريعاً من جدوى التخطيط عبر موجز قصير، بينما IP تبني المرجع الكامل (PID) الذي يرخّص به المجلس العمل الفعلي.","trap":"كلا الوثيقتين في بداية المشروع، لكن عمق التخطيط وصلاحية الترخيص مختلفان."},
+      {"id":5,"axis":"PRINCE2","tag":"قرار إداري","q":"أنهى الفريق مرحلة التصميم في مشروع ربط مختبرات، ويريد البدء بالبرمجة غداً. من يمنح إذن المرحلة وفي أي عملية؟","options":["مجلس المشروع ضمن توجيه المشروع (DP)","مدير المشروع ضمن التحكم في المرحلة (CS)","قائد فريق البرمجة ضمن إدارة تسليم المنتج (MP)","مسؤول الأرشفة ضمن إغلاق المشروع (CP)"],"answer":0,"why":"الانتقال بين المراحل قرار حوكمة يملكه مجلس المشروع داخل DP، لا قرار تنفيذي يومي.","trap":"مدير المشروع يجهّز خطة المرحلة التالية في SB، لكنه لا يمنح الإذن لنفسه."},
+      {"id":6,"axis":"PRINCE2","tag":"تفريق دقيق","q":"ما الزوج الذي يوضح الفارق بين عمل مدير المشروع وعمل فريق التنفيذ أثناء المرحلة؟","options":["CS يوزع حزم العمل ويتابع التقدم؛ MP يقبل الحزمة وينفذها ويسلمها مختبرة","CS يكتب الكود؛ MP يوافق على الميزانية السنوية","CS يغلق المشروع؛ MP يشكّل مجلس المشروع","CS خاص بالمخاطر الخضراء؛ MP خاص بالمخاطر الحمراء"],"answer":0,"why":"CS هي حلقة التحكم الإداري، وMP هي حلقة إنتاج المخرجات التقنية وإثبات نجاح اختبارها.","trap":"الخلط بين المتابعة الإدارية وتنفيذ المنتج يضيع توزيع الصلاحيات في PRINCE2."},
+      {"id":7,"axis":"PRINCE2","tag":"تشخيص سيناريو","q":"في مشروع موقع مدرسة، غادر المطور الرئيس فجأة وتأخر تسليم حزمة «صفحة التسجيل» بما يتجاوز صلاحيات مدير المشروع. ما التسلسل الصحيح؟","options":["تحديث سجل المخاطر إلى عالٍ، إعداد خطة استثناء، وتصعيد الأمر إلى مجلس المشروع","إلغاء دراسة الجدوى والانتقال مباشرة إلى إغلاق المشروع (CP)","حذف حزمة العمل دون إبلاغ المجلس حتى لا تتعطل الاجتماعات","تحويل المشروع إلى الشلال والعودة إلى مرحلة المتطلبات"],"answer":0,"why":"عندما يتجاوز الانحراف صلاحيات المدير، تُحدّث المخاطر وتُكتب خطة استثناء بديلة ويُرفع القرار للمجلس.","trap":"خطة الاستثناء ليست ارتجالاً شفهياً، بل بديل مكتوب يراجعه المجلس."},
+      {"id":8,"axis":"PRINCE2","tag":"قرار إداري","q":"لماذا نعيد فحص دراسة الجدوى في إدارة حدود المرحلة (SB) مع أننا فصّلناها في IP؟","options":["للتأكد بعد ما أُنفق وتبيّن من مخاطر أن المشروع ما زال يستحق الاستمرار","لأن ملفات المشروع تُحذف تلقائياً في نهاية كل مرحلة","لاستبدال مجلس المشروع بفريق اختبار خارجي","لتحويل المتطلبات الأساسية إلى متطلبات غير ضرورية"],"answer":0,"why":"دراسة الجدوى ليست وثيقة تُكتب وتُنسى؛ في SB نختبر هل ما زالت الفائدة تبرر التكلفة والوقت المتبقيين.","trap":"الظن أن التخطيط في IP يضمن ثبات الجدوى حتى النهاية خطأ شائع."},
+      {"id":9,"axis":"PRINCE2","tag":"تفريق دقيق","q":"في IP رُتبت متطلبات موقع المدرسة إلى: صفحة تسجيل، معرض صور، ولعبة للطلاب. ما التصنيف المطابق؟","options":["أساسي: صفحة التسجيل | مرغوب: معرض الصور | رائع لكنه غير ضروري: لعبة للطلاب","أساسي: معرض الصور | مرغوب: لعبة للطلاب | رائع لكنه غير ضروري: صفحة التسجيل","الثلاثة متطلبات أساسية لأنها ظهرت في موجز المشروع","لعبة للطلاب حزمة عمل، وصفحة التسجيل خطة استثناء"],"answer":0,"why":"الترتيب يحمي الوظيفة الجوهرية للنظام عند ضغط الوقت والميزانية، فلا تُؤخر صفحة التسجيل لأجل ميزة كمالية.","trap":"تساوي أولوية الميزات يضخم النطاق ويعطّل التسليم."},
+      {"id":10,"axis":"PRINCE2","tag":"تقييم وقيود","q":"سُلّم موقع المدرسة وانتهت البرمجة، لكن أولياء الأمور ما زالوا يراجعون المدرسة ورقياً لأن النموذج معقد. أي نشاط في CP يكشف هذا الخلل؟","options":["مراجعة المزايا","تشكيل مجلس المشروع","إعداد موجز المشروع","توزيع حزم العمل"],"answer":0,"why":"مراجعة المزايا تقيس الأثر الفعلي الذي وعدت به دراسة الجدوى (تسهيل التسجيل)، لا مجرد تشغيل الصفحات تقنياً.","trap":"نجاح الاختبار التقني لا يعني تلقائياً تحقق فائدة المشروع."},
+      {"id":11,"axis":"PRINCE2","tag":"تقييم وقيود","q":"شركة برمجيات صغيرة من 4 أشخاص رفضت اعتماد PRINCE2 لمشروع داخلي بسيط. أي تبرير يستند فعلاً إلى قيودها؟","options":["تكلفة التدريب والتأهيل وثقل الوثائق واعتماد التواصل على أشخاص محددين قد تفوق حاجة المشروع","لأن PRINCE2 تمنع استخدام سجل المخاطر في مشاريع البرمجيات","لأن PRINCE2 لا تسمح بوجود مدير مشروع","لأنها صُممت لتطبيقات الهواتف فقط"],"answer":0,"why":"رغم قابلية PRINCE2 للتوسع، فإن كلفة التأهيل وكثرة الوثائق وحساسية انقطاع التواصل قد تثقل فريقاً صغيراً.","trap":"قابلية التوسع ميزة حقيقية، لكنها لا تلغي الكلفة الإدارية."},
+      {"id":12,"axis":"RAD و CASE","tag":"تشخيص سيناريو","q":"شركة لوجستيات بميزانية مرتفعة تريد تطبيقاً داخلياً خلال شهرين، ومشرفو المستودعات متاحون كل أسبوع للتجربة. أي منهجية تطابق هذه المعطيات؟","options":["RAD","Waterfall","PRINCE2 بسبع لجان وزارية","تأجيل المشروع حتى تتوقف ملاحظات المشرفين"],"answer":0,"why":"تطبيق مؤسسي قصير المدى بميزانية عالية ووصول سهل للمستخدمين يطابق شروط نجاح RAD.","trap":"وجود ميزانية عالية لا يعني تلقائياً PRINCE2؛ قرب المستخدمين وسرعة النماذج الأولية يرجّحان RAD."},
+      {"id":13,"axis":"RAD و CASE","tag":"تفريق دقيق","q":"في دورة RAD، قال الموظف بعد تجربة النموذج الأولي: «الزر صغير وينقص تقرير يومي». ما الخطوة الصحيحة؟","options":["تعديل التصميم وبناء نسخة جديدة من النموذج الأولي وإعادة التجربة قبل التحول","تأجيل الملاحظة إلى ما بعد إيقاف النظام القديم","رفض التعديل لأن مرحلة المتطلبات أُغلقت نهائياً","كتابة خطة استثناء ورفعها إلى وزارة البيئة"],"answer":0,"why":"جوهر RAD هو تحسين النموذج الأولي عبر دورات متكررة مع المستخدم قبل الوصول إلى Cutover.","trap":"قفل المتطلبات ومنع الرجوع سمة Waterfall لا RAD."},
+      {"id":14,"axis":"RAD و CASE","tag":"تفريق دقيق","q":"أي عبارة تصف مرحلة التحول (Cutover) في RAD بدقة؟","options":["تحويل البيانات، الاختبار الأخير، الترحيل من النظام القديم، وتدريب المستخدمين بعد نضج الحل","رسم أول شاشة تجريبية على الورق قبل لقاء المستخدمين","تقدير تعقيد الخوارزمية باستخدام Big O","اختيار اسم المشروع وتشكيل مجلس الإدارة"],"answer":0,"why":"التحول هو جسر الانتقال التشغيلي الآمن من النظام القديم إلى الجديد بعد تكامل الوحدات واختبار النظام.","trap":"السرعة في النماذج الأولية لا تعني القفز فوق نقل البيانات وتدريب المستخدمين."},
+      {"id":15,"axis":"RAD و CASE","tag":"تفريق دقيق","q":"تحتاج في مشروع RAD إلى فحص علاقة الجداول (طالب — مادة — معلم) ثم تتبع خطأ منطقي سطراً بسطر. ما الأداتان المطابقتان؟","options":["نموذج علاقات الكيانات (ERM) ثم GNU Debugger","مخطط جانت ثم CMS","Big O ثم مراجعة الأقران فقط","سجل المخاطر ثم موجز المشروع"],"answer":0,"why":"ERM لنمذجة البيانات والعلاقات، وGNU Debugger من أدوات التطوير والبناء لفحص التنفيذ سطراً بسطر.","trap":"كلتا الأداتين ضمن CASE، لكن الأولى للتحليل والبيانات والثانية لتتبع أخطاء الكود."},
+      {"id":16,"axis":"RAD و CASE","tag":"تفريق دقيق","q":"دالة بحث تعمل بسرعة مع 50 سجلاً، لكن الفريق يخشى بطئها مع 500,000 سجل. أي فئة من أدوات CASE تعالج هذا التساؤل؟","options":["المقاييس والقياس عبر تحليل التعقيد و Big O","إدارة التكوين عبر CMS","نمذجة الأعمال عبر ERM","إدارة المشاريع عبر مخطط جانت"],"answer":0,"why":"تحليل التعقيد وBig O يقدّر كيف يتصاعد زمن التنفيذ مع تضخم المدخلات.","trap":"GNU Debugger يكشف خطأً وظيفياً، لا سلوك الأداء عند تضخم البيانات."},
+      {"id":17,"axis":"RAD و CASE","tag":"تقييم وقيود","q":"فريق معتاد على إجراءات صارمة ووثائق ثقيلة انتقل إلى RAD لبناء نظام ضخم متعدد الإدارات. ما الخطران الأوضح؟","options":["صعوبة التكيف مع قلة الرسمية فيضعف الضبط والتصميم، وضعف توسع RAD للأنظمة الكبيرة جداً","استحالة إشراك المستخدمين في رؤية المنتج، وغياب أي اختبار للوحدات","إلزام الفريق بانتظار نهاية المشروع لاكتشاف الأخطاء","منع تكامل الوحدات قبل موافقة مجلس المشروع"],"answer":0,"why":"RAD أقل رسمية وتضعف مع الأنظمة الضخمة جداً، والفرق المعتادة على الصرامة قد تفقد الانضباط التصميمي فيها.","trap":"المرونة بدون انضباط معماري تتحول إلى فوضى سريعة."},
+      {"id":18,"axis":"Waterfall","tag":"تفريق دقيق","q":"في منهجية الشلال، ما الفرق بين مرحلتي التحليل والتصميم؟","options":["التحليل يبني النماذج والمخططات وقواعد العمل؛ التصميم يحدد واجهات المستخدم والنماذج وتخطيط البنية","التحليل يكتب الكود؛ التصميم يرحّل البيانات","التحليل يختبر النظام ببيانات حقيقية؛ التصميم يجمع الأهداف","التحليل يحدث بعد التشغيل؛ التصميم يحدث قبل المتطلبات"],"answer":0,"why":"التحليل يجيب عمّا يجب أن يفعله النظام وقواعده، والتصميم يجيب عن كيف ستُبنى واجهته وبنيته قبل التنفيذ.","trap":"دمج «فهم قواعد العمل» مع «رسم الواجهة والبنية» يربك ترتيب المراحل الست."},
+      {"id":19,"axis":"Waterfall","tag":"تشخيص سيناريو","q":"في مختبر تكلفة التغيير (إضافة دفع إلكتروني)، لماذا قفزت الكلفة من 300 دينار في المتطلبات إلى 2400 دينار في التنفيذ و7500 دينار في التشغيل؟","options":["لأن التغيير المتأخر يفرض إعادة التصميم والكود وما بُني فوقهما بدلاً من تعديل وصف أولي","لأن بوابات الدفع تضاعف رسومها كل أسبوع تلقائياً","لأن Waterfall تمنع اختبار الأنظمة ببيانات حقيقية","لأن المطورين يعقدون اجتماعاً يومياً وقوفاً"],"answer":0,"why":"كل مرحلة لاحقة تبني التزامات تقنية فوق السابقة؛ تعديل القرار بعد الكود والتشغيل يهدم عملاً منجزاً.","trap":"تأجيل أسئلة الدفع والأمان بحجة «نضيفها لاحقاً» هو أفخاخ الشلال المكلفة."},
+      {"id":20,"axis":"Waterfall","tag":"تشخيص سيناريو","q":"لماذا يُستشهد بفشل مشروع FBI Virtual Case File (2005، 170 مليون دولار) عند شرح حدود الشلال؟","options":["لأن المتطلبات تغيّرت أثناء التنفيذ ومنهجية الشلال الصارمة لم تستوعب التغيير","لأن المشروع لم يستخدم نموذج علاقات الكيانات","لأن مدة سباق السرعة كانت أسبوعاً واحداً","لأن الوثائق كانت قليلة جداً"],"answer":0,"why":"الشلال يفترض ثبات المتطلبات؛ عندما تتغير بيئة العمل في مشروع كبير، تصبح الصلابة سبباً مباشراً للتعثر.","trap":"المشكلة لم تكن نقص التوثيق، بل عدم ملاءمة المنهجية لمتطلبات متحركة."},
+      {"id":21,"axis":"Waterfall","tag":"قرار إداري","q":"مدرسة تطلق نظاماً جديداً للمكتبة، وتخشى انقطاع الإعارة لو ظهر خلل مفاجئ يوم الإطلاق. أي أسلوب تشغيل أنسب؟","options":["تشغيل النظام القديم والجديد معاً فترة للتحقق قبل إيقاف القديم","العودة من التشغيل إلى مرحلة التحليل في الشلال","إلغاء الاختبار ببيانات حقيقية لتوفير الوقت","حذف مرحلة المتطلبات في المشروع القادم"],"answer":0,"why":"التشغيل المتوازي المؤقت يقلل مخاطرة التوقف المفاجئ ويتيح التحقق الفعلي قبل الاعتماد الكامل.","trap":"الإيقاف الفوري أسرع، لكنه أعلى مخاطرة إذا تعذّر الرجوع."},
+      {"id":22,"axis":"Waterfall","tag":"تقييم وقيود","q":"أي مشروع مما يلي يُعد الأكثر انسجاماً مع الشلال لا مجرد مقبول له؟","options":["نظام رواتب بقوانين واضحة وثابتة ومخرجات محددة خلال مدة قصيرة","منصة تعليمية تُبنى ميزاتها حسب سلوك الطلبة خلال عامين","تطبيق داخلي يريد مديره تجربة شاشات متغيرة كل أسبوع","مشروع وطني متعدد الوزارات يتطلب مجلساً وسجل مخاطر وحوكمة مراحل"],"answer":0,"why":"قواعد ثابتة + نطاق واضح + مدة قصيرة = البيئة المثالية لمخرجات الشلال المتتالية.","trap":"ليس كل مشروع حكومي أو مالي Waterfall؛ ثبات المتطلبات وقصر المدة هما المعيار."},
+      {"id":23,"axis":"Agile","tag":"تفريق دقيق","q":"ما الفرق الجوهري بين المفهوم (Phase 1) والتكرار والتطوير (Phase 3) في Agile؟","options":["المفهوم يحدد النطاق والجدوى وخيارات الحل وخارطة الطريق، أما التكرار والتطوير فينتج أجزاءً مختبرة عبر سباقات متكررة","المفهوم يتكرر كل أسبوع، أما التكرار والتطوير فيحدث مرة عند التقاعد","المفهوم يكتب أدلة المستخدم، أما التكرار والتطوير يوقف النظام","لا تخطيط في Agile؛ الفريق يبدأ البرمجة دون نطاق أو تمويل"],"answer":0,"why":"Agile لا تعني غياب الرؤية؛ Phase 1 تضبط النطاق والحل (جاهز/معدّل/مخصص) والجدوى، وPhase 3 تنفذ عبر سباقات.","trap":"أكبر خرافة عن Agile هي الاعتقاد بأنها تعني «ابدأ بلا نطاق ولا تخطيط»."},
+      {"id":24,"axis":"Agile","tag":"تفريق دقيق","q":"ما الفرق الدقيق بين «سباق السرعة (Sprint)» و«التكرار (Iteration)» كما ورد في الدرس؟","options":["السباق فترة محددة (عادة أسبوع إلى 4 أسابيع) تشمل التخطيط حتى المراجعة، والتكرار إعادة السباق حتى تكتمل الميزة","السباق للاختبار فقط، والتكرار للصيانة فقط","السباق مدته سنة، والتكرار مدته ساعة","السباق في Waterfall، والتكرار في PRINCE2"],"answer":0,"why":"السباق هو الوحدة الزمنية المغلقة، والتكرار هو تتابع هذه الوحدات لتحسين وبناء الميزة.","trap":"تمديد السباق إلى أشهر يفقده سرعة المراجعة والتصحيح."},
+      {"id":25,"axis":"Agile","tag":"قرار إداري","q":"في اليوم الخامس من سباق مدته 10 أيام، تبيّن أن بوابة الدفع تنتظر مفتاحاً من البنك. ما التصرف المطابق لروح الاجتماع اليومي؟","options":["طرح العائق فوراً في الاجتماع السريع لمتابعة حله، مع استمرار تقدم المهام غير المعتمدة عليه","تحويل الاجتماع اليومي إلى نقاش من ساعتين لإعادة كتابة العقد","إخفاء العائق حتى اليوم العاشر لتبدو اللوحة نظيفة","إلغاء مهام السلة والإشعارات لأن الدفع توقف"],"answer":0,"why":"السؤال الثالث في الاجتماع السريع («ما الذي يعيقك؟») وُجد لكشف العوائق مبكراً دون شلّ باقي اللوحة.","trap":"الاجتماع اليومي أداة كشف عوائق ومواءمة، لا محاكمة ولا جلسة تصميم طويلة."},
+      {"id":26,"axis":"Agile","tag":"تقييم وقيود","q":"شركة جمعت مطورين مبتدئين غير متفرغين مع عميل يغيب عن المراجعات، واعتمدت Agile لتسريع الإطلاق. لماذا قد تتعثر؟","options":["لأن Agile تشترط عملاً جماعياً من أصحاب المصلحة والتزاماً كاملاً وفريقاً خبيراً يتخذ قرارات صحيحة","لأن Agile تمنع إصدار ميزات متتابعة للعملاء","لأن Agile لا تسمح بالاختبار قبل التقاعد","لأن Agile تتطلب مجلساً يوافق على كل سطر كود"],"answer":0,"why":"الحرية التكتيكية في Agile تتحول إلى قرارات متضاربة حين تغيب الخبرة والالتزام وحضور أصحاب المصلحة.","trap":"Agile لا تعوّض نقص الخبرة أو غياب العميل؛ بل تعتمد عليهما."},
+      {"id":27,"axis":"Agile","tag":"تفريق دقيق","q":"متى يدخل منتج برمجي مرحلة التقاعد (Phase 6 – Retirement) في Agile؟","options":["عندما تقل فائدته لظهور حلول أحدث أو تغيّر المتطلبات، فيُستبدل أو يُسحب","في نهاية كل سباق مدته أسبوعان","فور انتهاء أول اختبار لضمان الجودة","عند إضافة أول ميزة جديدة للتطبيق"],"answer":0,"why":"الصيانة تعالج الأخطاء وتدعم التشغيل، أما التقاعد فيُنهي دورة حياة المنتج عندما يفقد جدواه.","trap":"توقف الأعطال لا يعني التقاعد؛ التقاعد مرتبط بفقدان القيمة أمام البدائل أو المتطلبات الجديدة."},
+      {"id":28,"axis":"اختيار المنهجية","tag":"تفريق دقيق","q":"يتشابه RAD و Agile في أن المستخدم يرى المنتج أثناء التطوير. ما الفارق الأوضح عند الاختيار بينهما؟","options":["RAD تركز على نماذج أولية سريعة لمشاريع قصيرة بمستخدمين قريبين، وAgile تدير مشاريع متوسطة/طويلة بإصدارات عبر سباقات","RAD بلا اختبار، وAgile بلا تصميم","RAD لا تقبل التغيير، وAgile تمنع إشراك المستخدم","RAD للحكومات فقط، وAgile لقواعد البيانات الثابتة فقط"],"answer":0,"why":"كلاهما يشرك المستخدم مبكراً، لكن الأفق الزمني وبنية التسليم (نماذج أولية سريعة مقابل سباقات وإصدارات مستمرة) يفرّقان بينهما.","trap":"وجود «تفاعل مع المستخدم» لا يكفي وحده للحكم دون النظر للمدة وبنية التسليم."},
+      {"id":29,"axis":"اختيار المنهجية","tag":"تشخيص سيناريو","q":"بنك يبني تطبيقاً يضيف ميزات شهرية حسب ملاحظات العملاء لمدة سنتين. أي تبرير لاختيار Agile هو الأضعف أكاديمياً؟","options":["لأن Agile هي المنهجية الأفضل دائماً في كل مشاريع التكنولوجيا","لأن مدة المشروع طويلة والمتطلبات ستتغير باستمرار","لأن المخرجات مطلوبة على فترات متلاحقة","لأن السباقات تتيح مراجعة الأولويات مع أصحاب المصلحة"],"answer":0,"why":"القاعدة التحليلية تقول: لا توجد منهجية أفضل دائماً؛ التبرير الصحيح يربط خصائص المشروع بخصائص المنهجية.","trap":"الإجابة الصحيحة قد تخفي تبريراً كسولاً؛ التقييم القوي يرفض التعميم المطلق."},
+      {"id":30,"axis":"اختيار المنهجية","tag":"تقييم وقيود","q":"في تقرير تقييمي، كتب طالب: «اخترنا PRINCE2 لأنها منظمة ولها لغة مشتركة». ما الذي ينقصه ليصبح تقييماً مقنعاً؟","options":["بيان لمن تناسب ولماذا ومتى تفشل، مع دليل من المشروع نفسه ومقارنتها ببديل","إعادة كتابة اختصارات العمليات السبع عشر مرات","تغيير عنوان التقرير إلى اسم شركة برمجيات عالمية","حذف أي إشارة إلى القيود حتى لا يضعف رأيه"],"answer":0,"why":"التقييم المهني يوازن الملاءمة والقيود ونقطة الفشل المحتملة ويستند إلى وقائع المشروع نفسه.","trap":"سرد المزايا فقط وصف محفوظ، لا تحليل ولا حكم منهجي."}
+    ]`);
+
+    function canonRetire(text) {
+      return text.replace(/Phase 6\s*(?:\u2013|\u2014|-)\s*Retirement/g, 'Phase 6 \u2013 Retirement');
+    }
+    function normalizeBank() {
+      BANK.forEach(q => {
+        q.q = canonRetire(q.q);
+        q.why = canonRetire(q.why);
+        q.trap = canonRetire(q.trap);
+        q.options = q.options.map(canonRetire);
+      });
+    }
+    normalizeBank();
+
+    const GLOSSARY = [
+      { term: 'Phase 6 \u2013 Retirement', hint: 'مرحلة التقاعد في دورة حياة المنتج' },
+      { term: 'Virtual Case File', hint: 'نظام ملفات القضايا الافتراضي' },
+      { term: 'GNU Debugger', hint: 'مصحح جنو لتتبع تنفيذ البرنامج' },
+      { term: 'Phase 1', hint: 'مرحلة المفهوم' },
+      { term: 'Phase 3', hint: 'مرحلة التكرار والتطوير' },
+      { term: 'PRINCE2', hint: 'إطار إدارة مشاريع في بيئات منضبطة (PRojects IN Controlled Environments)' },
+      { term: 'Waterfall', hint: 'منهجية الشلال' },
+      { term: 'Iteration', hint: 'التكرار' },
+      { term: 'Cutover', hint: 'مرحلة التحول' },
+      { term: 'Sprint', hint: 'سباق السرعة' },
+      { term: 'Agile', hint: 'المنهجية الرشيقة' },
+      { term: 'CASE', hint: 'هندسة البرمجيات بمساعدة الحاسوب (Computer-Aided Software Engineering)' },
+      { term: 'ERM', hint: 'نموذج علاقات الكيانات (Entity Relationship Model)' },
+      { term: 'CMS', hint: 'إدارة التكوين (Configuration Management System)' },
+      { term: 'PID', hint: 'وثيقة بدء المشروع (Project Initiation Documentation)' },
+      { term: 'RAD', hint: 'التطوير السريع للتطبيقات (Rapid Application Development)' },
+      { term: 'Big O', hint: 'ترميز يصف نمو زمن الخوارزمية مع حجم المدخلات' },
+      { term: 'FBI', hint: 'مكتب التحقيقات الفيدرالي' },
+      { term: 'SU', hint: 'عملية بدء المشروع (Starting Up a Project)' },
+      { term: 'IP', hint: 'عملية إطلاق المشروع (Initiating a Project)' },
+      { term: 'DP', hint: 'عملية توجيه المشروع (Directing a Project)' },
+      { term: 'CS', hint: 'عملية التحكم في المرحلة (Controlling a Stage)' },
+      { term: 'MP', hint: 'عملية إدارة تسليم المنتج (Managing Product Delivery)' },
+      { term: 'SB', hint: 'عملية إدارة حدود المرحلة (Managing a Stage Boundary)' },
+      { term: 'CP', hint: 'عملية إغلاق المشروع (Closing a Project)' }
+    ];
+
+    let termCache = null;
+    function glossarySorted() {
+      if (!termCache) termCache = GLOSSARY.slice().sort((a, b) => b.term.length - a.term.length);
+      return termCache;
+    }
+    function boundaryOk(text, start, length) {
+      const before = start > 0 ? text.charAt(start - 1) : '';
+      const after = start + length < text.length ? text.charAt(start + length) : '';
+      const word = /[A-Za-z0-9]/;
+      if (before && word.test(before)) return false;
+      if (after && word.test(after)) return false;
+      return true;
+    }
+    function tokenize(text) {
+      const terms = glossarySorted();
+      const parts = [];
+      let i = 0;
+      while (i < text.length) {
+        let hit = null;
+        for (let t = 0; t < terms.length; t += 1) {
+          const g = terms[t];
+          if (text.startsWith(g.term, i) && boundaryOk(text, i, g.term.length)) {
+            hit = g;
+            break;
+          }
+        }
+        if (hit) {
+          parts.push({ type: 'term', term: hit.term, hint: hit.hint });
+          i += hit.term.length;
+          continue;
+        }
+        const prev = i > 0 ? text.charAt(i - 1) : '';
+        const num = /^(\d[\d,]*)/.exec(text.slice(i));
+        if (num && !/[A-Za-z]/.test(prev)) {
+          parts.push({ type: 'num', value: num[1] });
+          i += num[1].length;
+          continue;
+        }
+        const last = parts[parts.length - 1];
+        if (last && last.type === 'text') last.value += text.charAt(i);
+        else parts.push({ type: 'text', value: text.charAt(i) });
+        i += 1;
+      }
+      return parts;
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+    function rich(text, colorMethods) {
+      const allow = colorMethods === true;
+      return tokenize(text).map(part => {
+        if (part.type === 'term') {
+          const tone = allow && TERM_TONE[part.term] ? TERM_TONE[part.term] : '';
+          const classes = ['mono', 'term'].concat(tone ? [tone] : []).join(' ');
+          return '<span class="' + classes + '" dir="ltr" lang="en">' + escapeHtml(part.term) + '</span>';
+        }
+        if (part.type === 'num') return '<span class="mono" dir="ltr">' + escapeHtml(part.value) + '</span>';
+        return escapeHtml(part.value);
+      }).join('');
+    }
+    function badge(name) {
+      const border = AXIS_BORDER[name] || 'b-neutral';
+      return '<span class="badge ' + border + '">' + rich(name, true) + '</span>';
+    }
+    function emptyAxes() {
+      const axes = {};
+      AXES.forEach(name => { axes[name] = { correct: 0, total: 0 }; });
+      return axes;
+    }
+    function pct(correct, total) {
+      if (!total) return 0;
+      return Math.round((correct / total) * 100);
+    }
+    function shuffleList(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+    function shuffleQuestion(q) {
+      const choices = q.options.map((text, index) => ({ text, isCorrect: index === q.answer }));
+      for (let i = choices.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = choices[i];
+        choices[i] = choices[j];
+        choices[j] = tmp;
+      }
+      return { choices };
+    }
+    function computeAxes(log) {
+      const axes = emptyAxes();
+      log.forEach(item => {
+        if (!axes[item.axis]) return;
+        axes[item.axis].total += 1;
+        if (item.ok) axes[item.axis].correct += 1;
+      });
+      return axes;
+    }
+    function analyze(axes) {
+      const tested = AXES.map(name => {
+        const bucket = axes[name] || { correct: 0, total: 0 };
+        return { name, correct: bucket.correct, total: bucket.total, ratio: bucket.total ? bucket.correct / bucket.total : null };
+      }).filter(item => item.total > 0);
+      if (!tested.length) return { perfect: false, worst: null, ties: [] };
+      if (tested.every(item => item.ratio === 1)) return { perfect: true, worst: null, ties: [] };
+      tested.sort((a, b) => {
+        if (a.ratio !== b.ratio) return a.ratio - b.ratio;
+        const missA = a.total - a.correct;
+        const missB = b.total - b.correct;
+        if (missA !== missB) return missB - missA;
+        return AXES.indexOf(a.name) - AXES.indexOf(b.name);
+      });
+      const worst = tested[0];
+      return { perfect: false, worst, ties: tested.filter(item => item.ratio === worst.ratio).map(item => item.name) };
+    }
+    function hintsFor(q, prep, extraTexts) {
+      const seen = {};
+      const out = [];
+      [q.q].concat(prep.choices.map(choice => choice.text), extraTexts || []).forEach(text => {
+        tokenize(text).forEach(part => {
+          if (part.type === 'term' && !METHOD_NAMES[part.term] && !seen[part.term]) {
+            seen[part.term] = true;
+            out.push(part);
+          }
+        });
+      });
+      return out;
+    }
+    function formatDate(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function loadResult() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || data.v !== 1 || !data.axes || typeof data.axes !== 'object') return null;
+        return data;
+      } catch (err) {
+        return null;
+      }
+    }
+    function validWrongIds(result) {
+      if (!result || !Array.isArray(result.wrongIds)) return [];
+      const known = {};
+      BANK.forEach(q => { known[q.id] = true; });
+      const out = [];
+      result.wrongIds.forEach(id => {
+        const n = Number(id);
+        if (known[n] && out.indexOf(n) === -1) out.push(n);
+      });
+      return out;
+    }
+    function assertBank() {
+      if (BANK.length !== 30) throw new Error('count');
+      const tags = ['تشخيص سيناريو', 'تفريق دقيق', 'قرار إداري', 'تقييم وقيود'];
+      BANK.forEach((q, i) => {
+        if (q.id !== i + 1) throw new Error('id ' + q.id);
+        if (AXES.indexOf(q.axis) === -1) throw new Error('axis ' + q.id);
+        if (tags.indexOf(q.tag) === -1) throw new Error('tag ' + q.id);
+        if (!q.options || q.options.length !== 4) throw new Error('options ' + q.id);
+        if (q.answer !== 0) throw new Error('answer ' + q.id);
+        if (!q.q || !q.why || !q.trap) throw new Error('text ' + q.id);
+      });
+      const counts = emptyAxes();
+      BANK.forEach(q => { counts[q.axis].total += 1; });
+      const expect = { 'اختيار المنهجية': 5, PRINCE2: 9, 'RAD و CASE': 6, Waterfall: 5, Agile: 5 };
+      AXES.forEach(name => {
+        if (counts[name].total !== expect[name]) throw new Error('axis count ' + name);
+        if (!RULES[name] || RULES[name].length !== 2) throw new Error('rule ' + name);
+      });
+      const q27 = BANK.find(item => item.id === 27);
+      if (q27.q.indexOf('Phase 6 \u2013 Retirement') === -1) throw new Error('retire');
+    }
+
+    const state = {
+      screen: 'intro',
+      mode: 'full',
+      order: [],
+      prepared: {},
+      cursor: 0,
+      locked: false,
+      picked: null,
+      log: [],
+      result: null,
+      saveError: false
+    };
+
+    function currentQuestion() {
+      return BANK.find(item => item.id === state.order[state.cursor]);
+    }
+    function renderHeader() {
+      return '<header class="topbar"><div class="topbar-inner"><div class="brand"><p class="kicker mono" dir="ltr" lang="en">A2</p><h1>مختبر قرارات المنهجيات — المحطة A2</h1></div></div></header>';
+    }
+    function renderIntro() {
+      const saved = loadResult();
+      const subtitle = 'اختبار تطبيقي في اختيار وتوظيف PRINCE2 و RAD و Waterfall و Agile في مشاريع التكنولوجيا';
+      let archive = '';
+      if (saved) {
+        const total = Math.max(0, Number(saved.total) || 0);
+        let score = Math.max(0, Number(saved.score) || 0);
+        if (total && score > total) score = total;
+        const when = formatDate(saved.savedAt);
+        const mode = saved.mode === 'review' ? 'مراجعة الأخطاء' : 'اختبار كامل';
+        archive = '<section class="card archive"><h2>آخر نتيجة محفوظة</h2><p class="archive-score mono"><bdi dir="ltr">' + score + ' / ' + total + ' · ' + pct(score, total) + '%</bdi></p><p class="muted">' + mode + (when ? ' · ' + escapeHtml(when) : '') + '</p><button type="button" class="btn btn-ghost" data-action="show-saved">عرض التحليل</button></section>';
+      }
+      return '<section class="card intro-card"><p class="subtitle">' + rich(subtitle, false) + '</p><p class="legend-caption">دليل شارات التحليل</p><div class="legend">' + AXES.map(badge).join('') + '</div><p class="legend-note muted">تظهر ألوان المنهجيات في هذه الشارات وفي التحليل النهائي، لا داخل نص السؤال أو الخيار.</p><ul class="facts"><li>30 سؤالاً على خمسة محاور، وسؤال واحد في كل شاشة.</li><li>يُخلط ترتيب الأسئلة والخيارات في كل محاولة.</li><li>أسماء المنهجيات تبقى كما هي، وتُترجم الاختصارات والمراحل تحت السؤال.</li><li><span class="mono" dir="ltr" lang="en">1–4</span> لاختيار الإجابة، و<span class="mono" dir="ltr" lang="en">Enter</span> للسؤال التالي بعد التعليل.</li><li>تظهر الدرجة بعد آخر سؤال، وتُحفظ آخر نتيجة على هذا الجهاز.</li></ul><button type="button" class="btn btn-primary" data-action="start">ابدأ الاختبار</button></section>' + archive;
+    }
+    function renderQuiz() {
+      const q = currentQuestion();
+      const prep = state.prepared[q.id];
+      const current = state.cursor + 1;
+      const total = state.order.length;
+      const termItems = hintsFor(q, prep, state.locked ? [q.why, q.trap] : []);
+      const hints = termItems.length
+        ? '<aside class="hints" id="hint-panel"><p class="hints-title">معنى الاختصارات والمراحل</p><ul>' + termItems.map(item => '<li><span class="mono term" dir="ltr" lang="en">' + escapeHtml(item.term) + '</span><span class="hint-eq" aria-hidden="true">=</span><span class="hint-text">' + rich(item.hint, false) + '</span></li>').join('') + '</ul></aside>'
+        : '';
+      const options = prep.choices.map((choice, i) => {
+        let cls = 'opt';
+        let flag = '';
+        if (state.locked) {
+          if (choice.isCorrect && state.picked === i) { cls += ' is-correct'; flag = 'قرارك هو الأدق'; }
+          else if (choice.isCorrect) { cls += ' is-correct'; flag = 'القرار الأدق'; }
+          else if (state.picked === i) { cls += ' is-wrong'; flag = 'ليس الأدق'; }
+          else cls += ' is-muted';
+        }
+        return '<button type="button" class="' + cls + '" data-action="pick" data-index="' + i + '"' + (state.locked ? ' disabled' : '') + '><span class="key mono" dir="ltr">' + (i + 1) + '</span><span class="opt-text">' + rich(choice.text, false) + '</span>' + (flag ? '<span class="flag">' + flag + '</span>' : '') + '</button>';
+      }).join('');
+      let feedback = '';
+      if (state.locked) {
+        const ok = prep.choices[state.picked].isCorrect;
+        const nextLabel = state.cursor === state.order.length - 1 ? 'اعرض النتيجة' : 'السؤال التالي';
+        feedback = '<section class="feedback" id="feedback" tabindex="-1"><p class="verdict ' + (ok ? 'verdict-ok' : 'verdict-bad') + '">' + (ok ? 'أصبت القرار الأدق.' : 'هذا ليس القرار الأدق.') + '</p><div><h3>لماذا هذا هو القرار الأدق؟</h3><p>' + rich(q.why, false) + '</p></div><div><h3>لماذا تخطئ المشتتات؟</h3><p>' + rich(q.trap, false) + '</p></div><div class="actions"><button type="button" class="btn btn-primary" id="next-btn" data-action="next">' + nextLabel + '</button></div></section>';
+      }
+      const review = state.mode === 'review' ? '<span class="tag">مراجعة الأخطاء</span>' : '';
+      return '<article class="card" data-qid="' + q.id + '"><div class="meta-row"><span class="progress-count mono" dir="ltr" aria-label="السؤال ' + current + ' من ' + total + '">' + current + ' / ' + total + '</span><div class="tags"><span class="tag"><span class="tag-k">نوع القياس</span>' + escapeHtml(q.tag) + '</span>' + review + '</div></div><div class="track" role="progressbar" aria-valuemin="1" aria-valuemax="' + total + '" aria-valuenow="' + current + '" aria-label="تقدم الاختبار"><div class="fill" style="width:' + ((current / total) * 100) + '%"></div></div><h2 class="q-text" id="q-text" tabindex="-1">' + rich(q.q, false) + '</h2>' + hints + '<div class="options" role="group" aria-labelledby="q-text">' + options + '</div><p class="keys-help">من لوحة المفاتيح: <span class="mono" dir="ltr" lang="en">1–4</span> لاختيار الخيار، و<span class="mono" dir="ltr" lang="en">Enter</span> للسؤال التالي بعد ظهور التعليل.</p>' + feedback + '</article>';
+    }
+    function renderResults() {
+      const result = state.result;
+      if (!result) {
+        return '<section class="card"><p>لا توجد نتيجة لعرضها.</p><div class="actions"><button type="button" class="btn btn-primary" data-action="restart">محاولة جديدة بترتيب أسئلة وخيارات مختلف</button></div></section>';
+      }
+      const total = Math.max(0, Number(result.total) || 0);
+      let score = Math.max(0, Number(result.score) || 0);
+      if (total && score > total) score = total;
+      const axes = emptyAxes();
+      AXES.forEach(name => {
+        const bucket = result.axes[name] || { correct: 0, total: 0 };
+        const axisTotal = Math.max(0, Number(bucket.total) || 0);
+        let axisCorrect = Math.max(0, Number(bucket.correct) || 0);
+        if (axisTotal && axisCorrect > axisTotal) axisCorrect = axisTotal;
+        axes[name] = { correct: axisCorrect, total: axisTotal };
+      });
+      const report = analyze(axes);
+      const when = formatDate(result.savedAt);
+      const modeLabel = result.mode === 'review' ? 'مراجعة الأخطاء' : 'اختبار كامل';
+      const rows = AXES.map(name => {
+        const bucket = axes[name];
+        const border = AXIS_BORDER[name];
+        const tested = bucket.total > 0;
+        const stats = tested
+          ? '<span class="axis-stats mono" dir="ltr">' + bucket.correct + ' / ' + bucket.total + ' · ' + pct(bucket.correct, bucket.total) + '%</span>'
+          : '<span class="muted">لم يُختبر</span>';
+        const width = tested ? (bucket.correct / bucket.total) * 100 : 0;
+        return '<div class="axis ' + border + '"><div class="axis-head">' + badge(name) + stats + '</div><div class="bar" role="meter" aria-label="' + escapeHtml(name) + '" aria-valuemin="0" aria-valuemax="' + bucket.total + '" aria-valuenow="' + bucket.correct + '"><span style="width:' + width + '%"></span></div></div>';
+      }).join('');
+      let diagnosis;
+      if (report.perfect) {
+        diagnosis = '<section class="card diagnosis"><h2>التشخيص</h2><p class="muted">لا يوجد محور ضعيف</p><h3>قاعدة القرار</h3><div class="rule"><p>' + rich(PERFECT_RULE[0], true) + '</p><p>' + rich(PERFECT_RULE[1], true) + '</p></div></section>';
+      } else if (report.worst) {
+        const rule = RULES[report.worst.name];
+        const tie = report.ties.length > 1
+          ? '<p class="tie">' + rich('تساوت أدنى دقة بين: ' + report.ties.join('، ') + '. القاعدة المعروضة تخص ' + report.worst.name + '.', true) + '</p>'
+          : '';
+        diagnosis = '<section class="card diagnosis ' + (AXIS_BORDER[report.worst.name] || '') + '"><h2>التشخيص</h2><p class="muted">أضعف محور</p>' + badge(report.worst.name) + '<p class="weak-score mono"><bdi dir="ltr">' + report.worst.correct + ' / ' + report.worst.total + ' · ' + pct(report.worst.correct, report.worst.total) + '%</bdi></p>' + tie + '<h3>قاعدة القرار</h3><div class="rule"><p>' + rich(rule[0], true) + '</p><p>' + rich(rule[1], true) + '</p></div></section>';
+      } else {
+        diagnosis = '';
+      }
+      const wrong = validWrongIds(result);
+      const saveNote = state.saveError ? '<p class="muted">تعذر حفظ النتيجة على هذا الجهاز، وهي ظاهرة الآن في هذه الشاشة.</p>' : '';
+      const retryNote = wrong.length ? '' : '<p class="muted">لا أخطاء لإعادتها في هذه النتيجة.</p>';
+      return '<section class="card score-card"><h2 id="score-heading" tabindex="-1">النتيجة</h2><p class="score-num mono"><bdi dir="ltr">' + score + '<span>/' + total + '</span></bdi></p><p class="score-pct mono"><bdi dir="ltr">' + pct(score, total) + '%</bdi></p><p class="score-caption">' + modeLabel + (when ? ' · ' + escapeHtml(when) : '') + '</p>' + saveNote + '</section><section class="card"><h2 class="section-title">الدقة حسب المحور</h2><div class="axis-list">' + rows + '</div></section>' + diagnosis + '<div class="actions"><button type="button" class="btn btn-ghost" id="retry-btn" data-action="retry"' + (wrong.length ? '' : ' disabled') + '>أعد الأسئلة التي أخطأت فيها فقط</button><button type="button" class="btn btn-primary" id="restart-btn" data-action="restart">محاولة جديدة بترتيب أسئلة وخيارات مختلف</button></div>' + retryNote;
+    }
+    function render(opts) {
+      const options = opts || {};
+      const y = window.scrollY;
+      document.body.dataset.screen = state.screen;
+      const main = state.screen === 'intro' ? renderIntro() : state.screen === 'quiz' ? renderQuiz() : renderResults();
+      document.getElementById('app').innerHTML = renderHeader() + '<main class="shell">' + main + '</main>';
+      if (options.scrollTop) window.scrollTo(0, 0);
+      else window.scrollTo(0, y);
+      if (options.focus === 'feedback') {
+        const feedback = document.getElementById('feedback');
+        if (feedback) {
+          feedback.focus({ preventScroll: true });
+          feedback.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (options.focus === 'question') {
+        const q = document.getElementById('q-text');
+        if (q) q.focus({ preventScroll: true });
+      } else if (options.focus === 'score') {
+        const score = document.getElementById('score-heading');
+        if (score) score.focus({ preventScroll: true });
+      }
+    }
+    function startAttempt(ids, mode) {
+      const unique = [];
+      ids.forEach(id => {
+        const n = Number(id);
+        if (BANK.some(item => item.id === n) && unique.indexOf(n) === -1) unique.push(n);
+      });
+      if (!unique.length) return;
+      state.mode = mode;
+      state.order = shuffleList(unique);
+      state.prepared = {};
+      unique.forEach(id => {
+        state.prepared[id] = shuffleQuestion(BANK.find(item => item.id === id));
+      });
+      state.cursor = 0;
+      state.locked = false;
+      state.picked = null;
+      state.log = [];
+      state.screen = 'quiz';
+      state.saveError = false;
+      const live = document.getElementById('live');
+      if (live) live.textContent = '';
+      render({ scrollTop: true, focus: 'question' });
+    }
+    function select(index) {
+      if (state.screen !== 'quiz' || state.locked) return;
+      if (!Number.isInteger(index) || index < 0 || index > 3) return;
+      const q = currentQuestion();
+      const prep = state.prepared[q.id];
+      state.locked = true;
+      state.picked = index;
+      const ok = prep.choices[index].isCorrect;
+      state.log.push({ id: q.id, axis: q.axis, ok: ok });
+      render({ focus: 'feedback' });
+      const live = document.getElementById('live');
+      if (live) live.textContent = (ok ? 'أصبت القرار الأدق. ' : 'هذا ليس القرار الأدق. ') + q.why;
+    }
+    function goNext() {
+      if (state.screen !== 'quiz' || !state.locked) return;
+      if (state.cursor >= state.order.length - 1) {
+        finish();
+        return;
+      }
+      state.cursor += 1;
+      state.locked = false;
+      state.picked = null;
+      const live = document.getElementById('live');
+      if (live) live.textContent = '';
+      render({ scrollTop: true, focus: 'question' });
+    }
+    function finish() {
+      const axes = computeAxes(state.log);
+      const total = state.log.length;
+      const score = state.log.filter(item => item.ok).length;
+      const result = {
+        v: 1,
+        savedAt: new Date().toISOString(),
+        mode: state.mode,
+        score: score,
+        total: total,
+        axes: axes,
+        wrongIds: state.log.filter(item => !item.ok).map(item => item.id)
+      };
+      state.saveError = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+      } catch (err) {
+        state.saveError = true;
+      }
+      state.result = result;
+      state.screen = 'results';
+      render({ scrollTop: true, focus: 'score' });
+    }
+    function onClick(e) {
+      const el = e.target.closest('[data-action]');
+      if (!el || el.disabled) return;
+      const action = el.dataset.action;
+      if (action === 'start' || action === 'restart') startAttempt(BANK.map(item => item.id), 'full');
+      else if (action === 'pick') select(Number(el.dataset.index));
+      else if (action === 'next') goNext();
+      else if (action === 'retry') startAttempt(validWrongIds(state.result), 'review');
+      else if (action === 'show-saved') {
+        const saved = loadResult();
+        if (!saved) return;
+        state.result = saved;
+        state.saveError = false;
+        state.screen = 'results';
+        render({ scrollTop: true, focus: 'score' });
+      }
+    }
+    function onKey(e) {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (state.screen !== 'quiz') return;
+      const byCode = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
+      const byKey = { '1': 0, '2': 1, '3': 2, '4': 3, '١': 0, '٢': 1, '٣': 2, '٤': 3 };
+      if (Object.prototype.hasOwnProperty.call(byCode, e.code) || Object.prototype.hasOwnProperty.call(byKey, e.key)) {
+        e.preventDefault();
+        const index = Object.prototype.hasOwnProperty.call(byCode, e.code) ? byCode[e.code] : byKey[e.key];
+        select(index);
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (!state.locked) return;
+        e.preventDefault();
+        goNext();
+      }
+    }
+    function init() {
+      document.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKey);
+      render();
+    }
+
+    if (typeof document !== 'undefined') {
+      try {
+        assertBank();
+        init();
+      } catch (err) {
+        const app = document.getElementById('app');
+        if (app) app.innerHTML = '<p class="boot-error">تعذر تجهيز المختبر.</p>';
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
