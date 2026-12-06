@@ -133,6 +133,21 @@
     .legend-caption { color: var(--muted); font-size: 0.85rem; margin-top: 18px; margin-bottom: 8px; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px; }
     .legend-note { font-size: 0.88rem; margin-top: 8px; line-height: 1.7; }
+    .identity { display: grid; gap: 12px; margin: 18px 0 4px; }
+    .field { display: grid; gap: 6px; }
+    .field span { color: var(--muted); font-size: 0.88rem; }
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: inherit;
+    }
+    .field input:focus { outline: 2px solid #38BDF8; outline-offset: 1px; }
+    .name-error { color: #EF4444; font-size: 0.9rem; margin: 8px 0; }
+    .sheet-note { margin-top: 10px; color: var(--muted); }
     .facts { display: grid; gap: 8px; margin: 18px 0; color: var(--muted); }
     .facts li { position: relative; padding-inline-start: 16px; }
     .facts li::before {
@@ -331,6 +346,7 @@
     'use strict';
 
     const STORAGE_KEY = 'a2-methodology-command-deck';
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwt5tQOQocUnLO0cMV1k5xhECJKUxWjMqT6QIaN1NoXv35WZh2cz1TjIt9RFOULUfjc/exec';
     const AXES = ['اختيار المنهجية', 'PRINCE2', 'RAD و CASE', 'Waterfall', 'Agile'];
     const TERM_TONE = { PRINCE2: 'm-prince2', RAD: 'm-rad', Waterfall: 'm-water', Agile: 'm-agile' };
     const METHOD_NAMES = { PRINCE2: true, RAD: true, Waterfall: true, Agile: true };
@@ -635,7 +651,12 @@
       picked: null,
       log: [],
       result: null,
-      saveError: false
+      saveError: false,
+      studentName: '',
+      section: '',
+      nameError: false,
+      sheetNote: '',
+      startedAt: 0
     };
 
     function currentQuestion() {
@@ -656,7 +677,9 @@
         const mode = saved.mode === 'review' ? 'مراجعة الأخطاء' : 'اختبار كامل';
         archive = '<section class="card archive"><h2>آخر نتيجة محفوظة</h2><p class="archive-score mono"><bdi dir="ltr">' + score + ' / ' + total + ' · ' + pct(score, total) + '%</bdi></p><p class="muted">' + mode + (when ? ' · ' + escapeHtml(when) : '') + '</p><button type="button" class="btn btn-ghost" data-action="show-saved">عرض التحليل</button></section>';
       }
-      return '<section class="card intro-card"><p class="subtitle">' + rich(subtitle, false) + '</p><p class="legend-caption">دليل شارات التحليل</p><div class="legend">' + AXES.map(badge).join('') + '</div><p class="legend-note muted">تظهر ألوان المنهجيات في هذه الشارات وفي التحليل النهائي، لا داخل نص السؤال أو الخيار.</p><ul class="facts"><li>30 سؤالاً على خمسة محاور، وسؤال واحد في كل شاشة.</li><li>يُخلط ترتيب الأسئلة والخيارات في كل محاولة.</li><li>أسماء المنهجيات تبقى كما هي، وتُترجم الاختصارات والمراحل تحت السؤال.</li><li><span class="mono" dir="ltr" lang="en">1–4</span> لاختيار الإجابة، و<span class="mono" dir="ltr" lang="en">Enter</span> للسؤال التالي بعد التعليل.</li><li>تظهر الدرجة بعد آخر سؤال، وتُحفظ آخر نتيجة على هذا الجهاز.</li></ul><button type="button" class="btn btn-primary" data-action="start">ابدأ الاختبار</button></section>' + archive;
+      const nameError = state.nameError ? '<p class="name-error" id="name-error">أدخل الاسم قبل البدء.</p>' : '';
+      const identity = '<div class="identity"><label class="field"><span>الاسم</span><input id="student-name" type="text" maxlength="80" autocomplete="name" value="' + escapeHtml(state.studentName || '') + '"></label><label class="field"><span>الشعبة</span><input id="student-section" type="text" maxlength="40" autocomplete="off" value="' + escapeHtml(state.section || '') + '"></label></div>' + nameError;
+      return '<section class="card intro-card"><p class="subtitle">' + rich(subtitle, false) + '</p><p class="legend-caption">دليل شارات التحليل</p><div class="legend">' + AXES.map(badge).join('') + '</div><p class="legend-note muted">تظهر ألوان المنهجيات في هذه الشارات وفي التحليل النهائي، لا داخل نص السؤال أو الخيار.</p><ul class="facts"><li>30 سؤالاً على خمسة محاور، وسؤال واحد في كل شاشة.</li><li>يُخلط ترتيب الأسئلة والخيارات في كل محاولة.</li><li>أسماء المنهجيات تبقى كما هي، وتُترجم الاختصارات والمراحل تحت السؤال.</li><li><span class="mono" dir="ltr" lang="en">1–4</span> لاختيار الإجابة، و<span class="mono" dir="ltr" lang="en">Enter</span> للسؤال التالي بعد التعليل.</li><li>تظهر الدرجة بعد آخر سؤال، وتُحفظ على هذا الجهاز وتُرسل إلى سجل المعلمة.</li></ul>' + identity + '<button type="button" class="btn btn-primary" data-action="start">ابدأ الاختبار</button></section>' + archive;
     }
     function renderQuiz() {
       const q = currentQuestion();
@@ -730,8 +753,9 @@
       }
       const wrong = validWrongIds(result);
       const saveNote = state.saveError ? '<p class="muted">تعذر حفظ النتيجة على هذا الجهاز، وهي ظاهرة الآن في هذه الشاشة.</p>' : '';
+      const sheetNote = state.sheetNote ? '<p class="sheet-note" id="sheet-status">' + escapeHtml(state.sheetNote) + '</p>' : '';
       const retryNote = wrong.length ? '' : '<p class="muted">لا أخطاء لإعادتها في هذه النتيجة.</p>';
-      return '<section class="card score-card"><h2 id="score-heading" tabindex="-1">النتيجة</h2><p class="score-num mono"><bdi dir="ltr">' + score + '<span>/' + total + '</span></bdi></p><p class="score-pct mono"><bdi dir="ltr">' + pct(score, total) + '%</bdi></p><p class="score-caption">' + modeLabel + (when ? ' · ' + escapeHtml(when) : '') + '</p>' + saveNote + '</section><section class="card"><h2 class="section-title">الدقة حسب المحور</h2><div class="axis-list">' + rows + '</div></section>' + diagnosis + '<div class="actions"><button type="button" class="btn btn-ghost" id="retry-btn" data-action="retry"' + (wrong.length ? '' : ' disabled') + '>أعد الأسئلة التي أخطأت فيها فقط</button><button type="button" class="btn btn-primary" id="restart-btn" data-action="restart">محاولة جديدة بترتيب أسئلة وخيارات مختلف</button></div>' + retryNote;
+      return '<section class="card score-card"><h2 id="score-heading" tabindex="-1">النتيجة</h2><p class="score-num mono"><bdi dir="ltr">' + score + '<span>/' + total + '</span></bdi></p><p class="score-pct mono"><bdi dir="ltr">' + pct(score, total) + '%</bdi></p><p class="score-caption">' + modeLabel + (when ? ' · ' + escapeHtml(when) : '') + '</p>' + saveNote + sheetNote + '</section><section class="card"><h2 class="section-title">الدقة حسب المحور</h2><div class="axis-list">' + rows + '</div></section>' + diagnosis + '<div class="actions"><button type="button" class="btn btn-ghost" id="retry-btn" data-action="retry"' + (wrong.length ? '' : ' disabled') + '>أعد الأسئلة التي أخطأت فيها فقط</button><button type="button" class="btn btn-primary" id="restart-btn" data-action="restart">محاولة جديدة بترتيب أسئلة وخيارات مختلف</button></div>' + retryNote;
     }
     function render(opts) {
       const options = opts || {};
@@ -774,6 +798,8 @@
       state.log = [];
       state.screen = 'quiz';
       state.saveError = false;
+      state.sheetNote = '';
+      state.startedAt = Date.now();
       const live = document.getElementById('live');
       if (live) live.textContent = '';
       render({ scrollTop: true, focus: 'question' });
@@ -786,7 +812,7 @@
       state.locked = true;
       state.picked = index;
       const ok = prep.choices[index].isCorrect;
-      state.log.push({ id: q.id, axis: q.axis, ok: ok });
+      state.log.push({ id: q.id, axis: q.axis, ok: ok, chosen: prep.choices[index].text });
       render({ focus: 'feedback' });
       const live = document.getElementById('live');
       if (live) live.textContent = (ok ? 'أصبت القرار الأدق. ' : 'هذا ليس القرار الأدق. ') + q.why;
@@ -808,6 +834,7 @@
       const axes = computeAxes(state.log);
       const total = state.log.length;
       const score = state.log.filter(item => item.ok).length;
+      const report = analyze(axes);
       const result = {
         v: 1,
         savedAt: new Date().toISOString(),
@@ -815,7 +842,8 @@
         score: score,
         total: total,
         axes: axes,
-        wrongIds: state.log.filter(item => !item.ok).map(item => item.id)
+        wrongIds: state.log.filter(item => !item.ok).map(item => item.id),
+        submissionId: 'a2-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
       };
       state.saveError = false;
       try {
@@ -823,15 +851,80 @@
       } catch (err) {
         state.saveError = true;
       }
+      state.sheetNote = SHEET_URL ? 'جاري حفظ النتيجة في سجل المعلمة…' : '';
       state.result = result;
       state.screen = 'results';
       render({ scrollTop: true, focus: 'score' });
+      submitResult(result, report);
+    }
+    function readIdentity() {
+      const nameEl = document.getElementById('student-name');
+      const sectionEl = document.getElementById('student-section');
+      if (nameEl) state.studentName = nameEl.value.trim();
+      if (sectionEl) state.section = sectionEl.value.trim();
+    }
+    function beginFull() {
+      readIdentity();
+      if (!state.studentName || state.studentName.length < 2) {
+        state.nameError = true;
+        render();
+        const name = document.getElementById('student-name');
+        if (name) name.focus();
+        return;
+      }
+      state.nameError = false;
+      startAttempt(BANK.map(item => item.id), 'full');
+    }
+    function submitResult(result, report) {
+      if (!SHEET_URL) return;
+      const weakest = report && report.perfect ? '' : (report && report.worst ? report.worst.name : '');
+      const payload = {
+        studentName: state.studentName,
+        section: state.section || '',
+        timestamp: result.savedAt,
+        mode: result.mode,
+        score: result.score,
+        total: result.total,
+        percentage: result.total ? Math.round((result.score / result.total) * 100) : 0,
+        weakest: weakest,
+        axes: result.axes,
+        wrongIds: result.wrongIds,
+        order: state.order.slice(),
+        durationSeconds: state.startedAt ? Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)) : 0,
+        submissionId: result.submissionId,
+        answers: state.log.map(item => ({ id: item.id, ok: item.ok ? 1 : 0, chosen: item.chosen || '' }))
+      };
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function () {
+        state.sheetNote = 'حُفظت النتيجة في سجل المعلمة.';
+        const live = document.getElementById('sheet-status');
+        if (live) live.textContent = state.sheetNote;
+      }).catch(function () {
+        state.sheetNote = 'تعذر إرسال النتيجة الآن. هي محفوظة على هذا الجهاز.';
+        const live = document.getElementById('sheet-status');
+        if (live) live.textContent = state.sheetNote;
+      });
     }
     function onClick(e) {
       const el = e.target.closest('[data-action]');
       if (!el || el.disabled) return;
       const action = el.dataset.action;
-      if (action === 'start' || action === 'restart') startAttempt(BANK.map(item => item.id), 'full');
+      if (action === 'start') beginFull();
+      else if (action === 'restart') {
+        if (!state.studentName) {
+          state.screen = 'intro';
+          state.nameError = true;
+          render();
+          const name = document.getElementById('student-name');
+          if (name) name.focus();
+          return;
+        }
+        startAttempt(BANK.map(item => item.id), 'full');
+      }
       else if (action === 'pick') select(Number(el.dataset.index));
       else if (action === 'next') goNext();
       else if (action === 'retry') startAttempt(validWrongIds(state.result), 'review');
@@ -840,12 +933,18 @@
         if (!saved) return;
         state.result = saved;
         state.saveError = false;
+        state.sheetNote = '';
         state.screen = 'results';
         render({ scrollTop: true, focus: 'score' });
       }
     }
     function onKey(e) {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (state.screen === 'intro' && e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+        e.preventDefault();
+        beginFull();
+        return;
+      }
       if (state.screen !== 'quiz') return;
       const byCode = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
       const byKey = { '1': 0, '2': 1, '3': 2, '4': 3, '١': 0, '٢': 1, '٣': 2, '٤': 3 };
